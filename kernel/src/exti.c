@@ -63,7 +63,7 @@ void exti_clear_pending_bit(uint32_t channel){
 }
 
 /* EXTI line numbers match the GPIO pin numbers. */
-void EXTI1_IRQHandler(void)
+void EXTI0_IRQHandler(void)
 {
     static uint32_t led_on;
     if (EXTI_BASE->pr & (1 << BUTTON_PIN)) {
@@ -76,32 +76,16 @@ void EXTI1_IRQHandler(void)
     }
 }
 
-void EXTI4_IRQHandler(void)
-{
-    if (EXTI_BASE->pr & (1 << LEFT_ENCODER_A_PIN)) {
-        exti_clear_pending_bit(LEFT_ENCODER_A_PIN);
-        encoder_irq_handler_left();
-    }
-}
-
 void EXTI9_5_IRQHandler(void)
 {
     uint32_t pending = EXTI_BASE->pr;
 
-    if (pending & (1 << RIGHT_ENCODER_A_PIN)) { //distinguish with pending bits
-        exti_clear_pending_bit(RIGHT_ENCODER_A_PIN);
-        encoder_irq_handler_right();
-    }
-    if (pending & (1 << LEFT_ENCODER_B_PIN)) {
-        exti_clear_pending_bit(LEFT_ENCODER_B_PIN);
+    if (pending & (1 << LEFT_ENCODER_A_PIN)) {
+        exti_clear_pending_bit(LEFT_ENCODER_A_PIN);
         encoder_irq_handler_left();
     }
-}
-
-void EXTI15_10_IRQHandler(void)
-{
-    if (EXTI_BASE->pr & (1 << RIGHT_ENCODER_B_PIN)) {
-        exti_clear_pending_bit(RIGHT_ENCODER_B_PIN);
+    if (pending & (1 << RIGHT_ENCODER_A_PIN)) {
+        exti_clear_pending_bit(RIGHT_ENCODER_A_PIN);
         encoder_irq_handler_right();
     }
 }

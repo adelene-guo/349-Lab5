@@ -12,21 +12,10 @@
 #include <stdint.h>
 #include <gpio.h>
 #include <timer.h>
+#include <board_pins.h>
 
 /** @brief Documents UNUSED. */
 #define UNUSED __attribute__((unused))
-
-// D2
-/** @brief Documents SERVO1 PORT. */
-#define SERVO1_PORT GPIO_A // pwm1
-/** @brief Documents SERVO1 PIN. */
-#define SERVO1_PIN 10
-
-// D3
-/** @brief Documents SERVO2 PORT. */
-#define SERVO2_PORT GPIO_B // pwm2
-/** @brief Documents SERVO2 PIN. */
-#define SERVO2_PIN 10
 
 /** @brief Documents SERVO TIMER. */
 #define SERVO_TIMER 2
@@ -43,46 +32,34 @@
 
 /** @brief Documents PWM CH1. */
 #define PWM_CH1 1
-/** @brief Documents PWM CH2. */
-#define PWM_CH2 2
-
-/** @brief Documents servo port[2]. */
-gpio_port servo_port[2] = {SERVO1_PORT, SERVO2_PORT};
-/** @brief Documents servo pin[2]. */
-uint32_t servo_pin[2] = {SERVO1_PIN, SERVO2_PIN};
-
-static volatile uint32_t servo_enabled[2];
-static volatile uint32_t servo_high[2];
-static volatile uint32_t servo_active_interrupts[2]; // # interrupts that servo needs to enabled
+static volatile uint32_t servo_enabled;
+static volatile uint32_t servo_high;
+static volatile uint32_t servo_active_interrupts;
 static volatile uint32_t servo_interrupt_counter;
 
 
 /** @brief Documents servo init. */
 void servo_init(void) {
-  gpio_init(servo_port[0], servo_pin[0], MODE_GP_OUTPUT, OUTPUT_PUSH_PULL, 
+  gpio_init(SERVO_PWM_PORT, SERVO_PWM_PIN, MODE_GP_OUTPUT, OUTPUT_PUSH_PULL,
     OUTPUT_SPEED_LOW, PUPD_NONE, ALT0);
-  gpio_clr(servo_port[0], servo_pin[0]);  
-
-  gpio_init(servo_port[1], servo_pin[1], MODE_GP_OUTPUT, OUTPUT_PUSH_PULL, 
-    OUTPUT_SPEED_LOW, PUPD_NONE, ALT0);
-  gpio_clr(servo_port[1], servo_pin[1]);  
+  gpio_clr(SERVO_PWM_PORT, SERVO_PWM_PIN);
 
   timer_init(SERVO_TIMER, SERVO_PRESCALAR-1, SERVO_PERIOD-1);
 }
 
 /** @brief Documents sys servo enable. */
-int sys_servo_enable(UNUSED uint8_t channel, UNUSED uint8_t enabled){
-  if (channel!=PWM_CH1 && channel!=PWM_CH2) return -1;
+int sys_servo_enable(uint8_t channel, uint8_t enabled){
+  if (channel != PWM_CH1) return -1;
 
-  servo_enabled[channel-1] = enabled ? 1 : 0;
+  servo_enabled = enabled ? 1 : 0;
   return 0;
 }
 
 /** @brief Documents sys servo set. */
-int sys_servo_set(UNUSED uint8_t channel, UNUSED uint8_t angle){
-  if ((channel!=PWM_CH1 && channel!=PWM_CH2) || angle>SERVO_MAX_ANGLE) 
+int sys_servo_set(uint8_t channel, uint8_t angle){
+  if (channel != PWM_CH1 || angle > SERVO_MAX_ANGLE)
     return -1;
-  servo_active_interrupts[channel-1] = 
+  servo_active_interrupts =
     (angle*SERVO_US_PER_DEGREE + SERVO_MIN_US) / SERVO_PERIOD;
   return 0;
 }
@@ -90,23 +67,13 @@ int sys_servo_set(UNUSED uint8_t channel, UNUSED uint8_t angle){
 /** @brief Documents TIM2 IRQHandler. */
 void TIM2_IRQHandler(void) {
   timer_clear_interrupt_bit(SERVO_TIMER);
-  uint32_t high0 = servo_enabled[0] && servo_interrupt_counter<servo_active_interrupts[0];
-  if (high0 != servo_high[0]) {
-    servo_high[0] = high0;
-    if (high0) {
-      gpio_set(servo_port[0], servo_pin[0]);
+  uint32_t high = servo_enabled && servo_interrupt_counter < servo_active_interrupts;
+  if (high != servo_high) {
+    servo_high = high;
+    if (high) {
+      gpio_set(SERVO_PWM_PORT, SERVO_PWM_PIN);
     } else {
-      gpio_clr(servo_port[0], servo_pin[0]);
-    }
-  }
-
-  uint32_t high1 = servo_enabled[1] && servo_interrupt_counter<servo_active_interrupts[1];
-  if (high1 != servo_high[1]) {
-    servo_high[1] = high1;
-    if (high1) {
-      gpio_set(servo_port[1], servo_pin[1]);
-    } else {
-      gpio_clr(servo_port[1], servo_pin[1]);
+      gpio_clr(SERVO_PWM_PORT, SERVO_PWM_PIN);
     }
   }
 

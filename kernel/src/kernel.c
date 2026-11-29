@@ -62,13 +62,13 @@ int kernel_main( void ) {
   attr_right.timer.is_comp = RIGHT_MOTOR_PWM_IS_COMP;
 
   struct encoder_pin_attr enc_attr_right;
-  enc_attr_right.encoder_pin_a.port = LEFT_ENCODER_A_PORT;
-  enc_attr_right.encoder_pin_a.num = LEFT_ENCODER_A_PIN;
-  enc_attr_right.encoder_pin_a.irq_num = EXTI_IRQN[LEFT_ENCODER_A_PIN];
+  enc_attr_right.encoder_pin_a.port = RIGHT_ENCODER_A_PORT;
+  enc_attr_right.encoder_pin_a.num = RIGHT_ENCODER_A_PIN;
+  enc_attr_right.encoder_pin_a.irq_num = EXTI_IRQN[RIGHT_ENCODER_A_PIN];
 
-  enc_attr_right.encoder_pin_b.port = LEFT_ENCODER_B_PORT;
-  enc_attr_right.encoder_pin_b.num = LEFT_ENCODER_B_PIN;
-  enc_attr_right.encoder_pin_b.irq_num = EXTI_IRQN[LEFT_ENCODER_B_PIN];
+  enc_attr_right.encoder_pin_b.port = RIGHT_ENCODER_B_PORT;
+  enc_attr_right.encoder_pin_b.num = RIGHT_ENCODER_B_PIN;
+  enc_attr_right.encoder_pin_b.irq_num = EXTI_IRQN[RIGHT_ENCODER_B_PIN];
 
   motor_init(motor_right, &attr_right, &enc_attr_right);
 
@@ -89,14 +89,14 @@ int kernel_main( void ) {
   attr_left.timer.is_comp = LEFT_MOTOR_PWM_IS_COMP;
 
   struct encoder_pin_attr enc_attr_left;
-  enc_attr_left.encoder_pin_a.port = RIGHT_ENCODER_A_PORT;
-  enc_attr_left.encoder_pin_a.num = RIGHT_ENCODER_A_PIN;
-  enc_attr_left.encoder_pin_a.irq_num = EXTI_IRQN[RIGHT_ENCODER_A_PIN];
+  enc_attr_left.encoder_pin_a.port = LEFT_ENCODER_A_PORT;
+  enc_attr_left.encoder_pin_a.num = LEFT_ENCODER_A_PIN;
+  enc_attr_left.encoder_pin_a.irq_num = EXTI_IRQN[LEFT_ENCODER_A_PIN];
 
 
-  enc_attr_left.encoder_pin_b.port = RIGHT_ENCODER_B_PORT;
-  enc_attr_left.encoder_pin_b.num = RIGHT_ENCODER_B_PIN;
-  enc_attr_left.encoder_pin_b.irq_num = EXTI_IRQN[RIGHT_ENCODER_B_PIN];
+  enc_attr_left.encoder_pin_b.port = LEFT_ENCODER_B_PORT;
+  enc_attr_left.encoder_pin_b.num = LEFT_ENCODER_B_PIN;
+  enc_attr_left.encoder_pin_b.irq_num = EXTI_IRQN[LEFT_ENCODER_B_PIN];
 
   motor_init(motor_left, &attr_left, &enc_attr_left);
 
