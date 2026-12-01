@@ -37,7 +37,7 @@ int kernel_main( void ) {
   init_349(); // DO NOT REMOVE THIS LINE
   uart_init(USART_DIV);
   systick_init(1000);
-  
+
   //lcd_driver_init();
   //lcd_clear();
   //systick_delay(1000);
@@ -45,6 +45,7 @@ int kernel_main( void ) {
   //servo_init();
   //pwm_testleds();
   //exti_testbutton();
+
   enum motor_mapping motor_right = RIGHT_MOTOR;
   struct motor_attr attr_right;
   attr_right.motor_in1.port = RIGHT_MOTOR_IN1_PORT;
@@ -99,7 +100,6 @@ int kernel_main( void ) {
   enc_attr_left.encoder_pin_b.irq_num = EXTI_IRQN[LEFT_ENCODER_B_PIN];
 
   motor_init(motor_left, &attr_left, &enc_attr_left);
-
   enter_user_mode();
   return 0;
 }

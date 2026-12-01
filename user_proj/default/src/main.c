@@ -11,8 +11,8 @@
 #define TICKS_PER_REV 1200
 
 /** @brief motor speed bounds*/
-#define MAX_MOTOR_SPEED 65
-#define MIN_MOTOR_SPEED 20
+#define MAX_MOTOR_SPEED 20
+#define MIN_MOTOR_SPEED 0
 
 /** @brief target position*/
 #define TARGET_POSITION_TICKS TICKS_PER_REV
@@ -24,14 +24,14 @@
 #define POSITION_TOLERANCE 8
 
 /** @brief PID gains to be tuned */
-#define PID_KP_NUM 3
+#define PID_KP_NUM 1
 #define PID_KP_DEN 100
-#define PID_KI_DEN 50000
-#define PID_KD_DEN 100
-#define PID_INTEGRAL_LIMIT 10000
+#define PID_KI_DEN 1
+#define PID_KD_DEN 1
+#define PID_INTEGRAL_LIMIT 10
 
 /** @brief Set sign to -1 if forward motion decrements */
-#define LEFT_ENCODER_FORWARD_SIGN 1
+#define LEFT_ENCODER_FORWARD_SIGN -1
 #define RIGHT_ENCODER_FORWARD_SIGN 1
 
 #define NUM_ENCODERS 2

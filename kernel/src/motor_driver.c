@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #define PWM_PERIOD 4000
+#define PWM_MAX_DUTY 100
 
 #define MAX_DUTY_CYCLE 100
 
@@ -36,24 +37,33 @@ void motor_init(enum motor_mapping motor, struct motor_attr *attr,
 int sys_motor_set(enum motor_mapping motor, uint32_t duty_cycle,
                   direction_t direction)
 {   
-    if ((uint32_t)motor >= NUM_MOTORS || duty_cycle > MAX_DUTY_CYCLE) return -1;
+    if ((uint32_t)motor >= NUM_MOTORS || duty_cycle > MAX_DUTY_CYCLE ||
+        (uint32_t)direction > STOP) return -1;
 
     struct motor_attr attr = motors[motor];
 
-    timer_set_duty_cycle(attr.timer.timer, attr.timer.channel, duty_cycle);
+    if (direction == FREE || direction == STOP) duty_cycle = 0;
+    uint32_t compare = (PWM_PERIOD * duty_cycle) / PWM_MAX_DUTY;
+    timer_set_duty_cycle(attr.timer.timer, attr.timer.channel, compare);
     
     if (direction == FREE) {
-        gpio_clear(attr->motor_in1.port, attr->motor_in1.num);
-        gpio_clear(attr->motor_in2.port, attr->motor_in2.num);
-    } else if (direction == FORWARD) {
-        gpio_set(attr->motor_in1.port, attr->motor_in1.num);
-        gpio_clear(attr->motor_in2.port, attr->motor_in2.num);
-    } else if (direction == BACKWARD) {
-        gpio_clear(attr->motor_in1.port, attr->motor_in1.num);
-        gpio_set(attr->motor_in2.port, attr->motor_in2.num);
+        gpio_clr(attr.motor_in1.port, attr.motor_in1.num);
+        gpio_clr(attr.motor_in2.port, attr.motor_in2.num);
+    } else if (direction == FORWARD || direction == BACKWARD) {
+        /* The left motor is mounted in the opposite orientation. */
+        bool in1_high = direction == FORWARD;
+        if (motor == LEFT_MOTOR) in1_high = !in1_high;
+
+        if (in1_high) {
+            gpio_set(attr.motor_in1.port, attr.motor_in1.num);
+            gpio_clr(attr.motor_in2.port, attr.motor_in2.num);
+        } else {
+            gpio_clr(attr.motor_in1.port, attr.motor_in1.num);
+            gpio_set(attr.motor_in2.port, attr.motor_in2.num);
+        }
     } else if (direction == STOP){
-        gpio_set(attr->motor_in1.port, attr->motor_in1.num);
-        gpio_set(attr->motor_in2.port, attr->motor_in2.num);
+        gpio_set(attr.motor_in1.port, attr.motor_in1.num);
+        gpio_set(attr.motor_in2.port, attr.motor_in2.num);
     }
 
     return 0;

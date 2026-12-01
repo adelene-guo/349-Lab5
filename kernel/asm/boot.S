@@ -34,7 +34,7 @@ ivt:
 .word   spin                /* 19 IRQ3 RTC   */
 .word   spin                /* 20 IRQ4 FLASH   */
 .word   spin                /* 21 IRQ5 RCC */
-.word   EXTI0_IRQHandler   /* 22 IRQ6 EXTI0 */
+.word   EXTI0_IRQHandler    /* 22 IRQ6 EXTI0 */
 .word   spin                /* 23 IRQ7 EXTI1  */
 .word   spin                /* 24 IRQ8 EXTI2   */
 .word   spin                /* 25 IRQ9 EXTI3 */
@@ -51,7 +51,7 @@ ivt:
 .word   spin                /* 36 IRQ20 CAN1_TX0   */
 .word   spin                /* 37 IRQ21 CAN1_RX1 */
 .word   spin                /* 38 IRQ22 CAN1_SCE */
-.word   EXTI9_5_IRQHandler /* 39 IRQ23 EXTI9_5   */
+.word   IRQ23                /* 39 IRQ23 EXTI9_5   */
 .word   spin                /* 40 IRQ24 TIM1_BRK   */
 .word   spin                /* 41 IRQ25 TIM1_UP */
 .word   spin                /* 42 IRQ26 TIM1_TRG_COM */
@@ -68,7 +68,7 @@ ivt:
 .word   spin                /* 53 IRQ37 USART1 */
 .word   _uart_handler_      /* 54 IRQ38 USART2 */
 .word   spin                /* 55 IRQ39 USART3   */
-.word   EXTI15_10_IRQHandler /* 56 IRQ40 EXTI15_10   */
+.word   spin                 /* 56 IRQ40 EXTI15_10   */
 .word   spin                /* 57 IRQ41 RTCAlarm */
 .word   spin                /* 58 IRQ42 OTG_FS_WKUP */
 .word   spin                /* 59 IRQ43 RESERVED   */
@@ -132,6 +132,14 @@ _tim3_handler_:
 _tim4_handler_:
   push {r0, lr}
   bl TIM4_IRQHandler
+  pop {r0, lr}
+  bx lr
+
+.thumb_func
+.global IRQ23
+IRQ23:
+  push {r0, lr}
+  bl EXTI9_5_IRQHandler
   pop {r0, lr}
   bx lr
 

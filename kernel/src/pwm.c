@@ -20,6 +20,9 @@
 /** @brief OCxM=110 selects PWM mode 1; OCxPE=1 enables compare preload. */
 #define TIM_CCMR_PWM_MODE1_PRELOAD 0x68
 
+/* 16 MHz; divide to the lab's 1 MHz timer clock. */
+#define PWM_PRESCALER 15
+
 /** @brief TIM1 register map */
 struct tim1 {
     volatile uint32_t cr1;     /**< 00 Control Register 1 */
@@ -102,6 +105,7 @@ void timer_start_pwm(uint32_t period, uint32_t duty_cycle, uint32_t timer, uint3
     rcc->apb1_enr |= 1 << (timer-2); // enable RCC for appropriate timer
 
     struct tim2_5 *tim = timer_base_pwm[timer];
+    tim->psc = PWM_PRESCALER;
     uint32_t channel_index = channel - 1;
     uint32_t ccmr_index = channel_index / 2;
     uint32_t ccmr_shift = (channel_index % 2) * 8;
