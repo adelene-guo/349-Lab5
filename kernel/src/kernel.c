@@ -38,9 +38,9 @@ int kernel_main( void ) {
   uart_init(USART_DIV);
   systick_init(1000);
 
-  //lcd_driver_init();
-  //lcd_clear();
-  //systick_delay(1000);
+  lcd_driver_init();
+  lcd_clear();
+  systick_delay(1000);
 
   //servo_init();
   //pwm_testleds();

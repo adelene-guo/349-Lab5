@@ -9,7 +9,7 @@ from matplotlib.animation import FuncAnimation
 
 MAX_LIST_LEN = 500
 
-SERIAL_PORT = "/dev/ttyACM1"
+SERIAL_PORT = "/dev/ttyACM0"
 BAUD = 115200
 NUM_FIELDS = 2
 LABELS = ["Left RPM", "Right RPM"]
@@ -52,7 +52,7 @@ def main():
     ax.set_ylabel("Speed (RPM)")
     ax.legend(loc="upper left")
     ax.set_xlim(0, MAX_LIST_LEN)
-    ax.set_ylim(-15, 15)
+    ax.set_ylim(-15, 200)
 
     def update(frame):
         with lock:

@@ -38,7 +38,7 @@ ivt:
 .word   EXTI1_IRQHandler    /* 23 IRQ7 EXTI1  */
 .word   spin                /* 24 IRQ8 EXTI2   */
 .word   spin                /* 25 IRQ9 EXTI3 */
-.word   spin                /* 26 IRQ10 EXTI4 */
+.word   EXTI4_IRQHandler    /* 26 IRQ10 EXTI4 */
 .word   spin                /* 27 IRQ11 DMA1_Channel1   */
 .word   spin                /* 28 IRQ12 DMA1_Channel2   */
 .word   spin                /* 29 IRQ13 DMA1_Channel3 */
@@ -68,7 +68,7 @@ ivt:
 .word   spin                /* 53 IRQ37 USART1 */
 .word   _uart_handler_      /* 54 IRQ38 USART2 */
 .word   spin                /* 55 IRQ39 USART3   */
-.word   spin                 /* 56 IRQ40 EXTI15_10   */
+.word   IRQ40                /* 56 IRQ40 EXTI15_10   */
 .word   spin                /* 57 IRQ41 RTCAlarm */
 .word   spin                /* 58 IRQ42 OTG_FS_WKUP */
 .word   spin                /* 59 IRQ43 RESERVED   */
@@ -140,6 +140,14 @@ _tim4_handler_:
 IRQ23:
   push {r0, lr}
   bl EXTI9_5_IRQHandler
+  pop {r0, lr}
+  bx lr
+
+.thumb_func
+.global IRQ40
+IRQ40:
+  push {r0, lr}
+  bl EXTI15_10_IRQHandler
   pop {r0, lr}
   bx lr
 

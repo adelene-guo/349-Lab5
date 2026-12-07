@@ -87,18 +87,14 @@ void timer_start_pwm(uint32_t period, uint32_t duty_cycle, uint32_t timer, uint3
         gpio_init(LED_GREEN_PORT, LED_GREEN_PIN, MODE_ALT, OUTPUT_PUSH_PULL,
                   OUTPUT_SPEED_VERY_HIGH, PUPD_NONE, ALT1);
     } else if (timer == 2 && channel == 2) {
-        gpio_init(RIGHT_MOTOR_EN_PORT, RIGHT_MOTOR_EN_PIN, MODE_ALT,
+        gpio_init(LEFT_MOTOR_EN_PORT, LEFT_MOTOR_EN_PIN, MODE_ALT,
                   OUTPUT_PUSH_PULL, OUTPUT_SPEED_VERY_HIGH, PUPD_NONE, ALT1);
     } else if (timer == 2 && channel == 3) {
         gpio_init(SERVO_PWM_PORT, SERVO_PWM_PIN, MODE_ALT, OUTPUT_PUSH_PULL,
                   OUTPUT_SPEED_VERY_HIGH, PUPD_NONE, ALT1);
-    } else if (timer == 3) {
-        if (channel == 1) {
-            gpio_init(LED_RED_PORT, LED_RED_PIN, MODE_ALT, OUTPUT_PUSH_PULL,
-                      OUTPUT_SPEED_VERY_HIGH, PUPD_NONE, ALT2);
-            gpio_init(LEFT_MOTOR_EN_PORT, LEFT_MOTOR_EN_PIN, MODE_ALT, OUTPUT_PUSH_PULL,
-                      OUTPUT_SPEED_VERY_HIGH, PUPD_NONE, ALT2);
-        }
+    } else if (timer == 3 && channel == 1) {
+        gpio_init(RIGHT_MOTOR_EN_PORT, RIGHT_MOTOR_EN_PIN, MODE_ALT,
+                  OUTPUT_PUSH_PULL, OUTPUT_SPEED_VERY_HIGH, PUPD_NONE, ALT2);
     }
 
     struct rcc_reg_map *rcc = RCC_BASE;

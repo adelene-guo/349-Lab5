@@ -37,10 +37,10 @@ void encoder_init(enum encoder_mapping encoder, struct encoder_pin_attr *attr)
     gpio_init(attr->encoder_pin_b.port, attr->encoder_pin_b.num, MODE_INPUT,
               OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_NONE, ALT0);
     
-    //Both ENCB pins use channel 7 so you can't configure EXTI for it. Instead
-    //we will read the pins after ENCA both rises AND falls. This way we can
-    //at least detect the 01<->11 and 10<->00 transitions
+    // Encoder A and B use distinct EXTI lines in the current wiring.
     enable_exti(attr->encoder_pin_a.port, attr->encoder_pin_a.num,
+                RISING_FALLING_EDGE);
+    enable_exti(attr->encoder_pin_b.port, attr->encoder_pin_b.num,
                 RISING_FALLING_EDGE);
 
     // Enable appropriate interrupt numbers
@@ -51,6 +51,7 @@ void encoder_stop(enum encoder_mapping encoder)
 {
     struct encoder_pin_attr encoder_selected = encoder_attributes[encoder].pins;
     disable_exti(encoder_selected.encoder_pin_a.num);
+    disable_exti(encoder_selected.encoder_pin_b.num);
 }
 
 /**

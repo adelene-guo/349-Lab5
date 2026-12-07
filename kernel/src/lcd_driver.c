@@ -12,7 +12,7 @@
 #include <unistd.h>
 #include <i2c.h>
 #include <lcd_driver.h>
-
+#include <systick.h>
 /** @brief Write address for PCF8574 */
 #define LCD_ADDR 78 >> 1
 
@@ -84,6 +84,7 @@ void lcd_print(char *input){
         i2c_master_write(i2c_write_buf, 4, LCD_ADDR);
         i += 1;
     }
+    systick_delay(1);
     return;
 }
 
@@ -103,6 +104,7 @@ void lcd_set_cursor(uint8_t row, uint8_t col){
     i2c_cursor_buf[3] = (ddram_addr & 0x0F) << 4 | 0b1000;
 
     i2c_master_write(i2c_cursor_buf, 4, LCD_ADDR);
+    systick_delay(1);
 
     return;
 }
@@ -121,6 +123,7 @@ void lcd_clear() {
     clear_buf[3] = 0b0001 << 4 | 0b1000;
 
     i2c_master_write(clear_buf, 4, LCD_ADDR);
+    systick_delay(1);
 
     return;
 }

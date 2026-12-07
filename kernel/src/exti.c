@@ -6,6 +6,7 @@
 #include <nvic.h>
 #include <board_pins.h>
 #include <systick.h>
+#include <stdbool.h>
 
 /** @brief EXTI register map. */
 struct exti
@@ -41,11 +42,12 @@ struct syscfg
 
 #define MAX_TARGET_SPEED_RPM 100
 
-#define DEFAULT_TARGET_SPEED_RPM 5
+#define DEFAULT_TARGET_SPEED_RPM 30
 
 static volatile int32_t target_speed_rpm = DEFAULT_TARGET_SPEED_RPM;
 
-static uint32_t last_button_tick;
+static uint32_t last_button_tick[2];
+static bool button_seen[2];
 
 void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
 {
@@ -80,9 +82,17 @@ static void adjust_target_speed(uint32_t line, int32_t step)
 {
     exti_clear_pending_bit(line);
 
+    /* Buttons are on EXTI lines 5 and 6; debounce each independently. */
+    uint32_t button_index;
+    if (line == BUTTON_PIN) button_index = 0;
+    else if (line == BUTTON_2_PIN) button_index = 1;
+    else return;
+
     uint32_t curr_tick = systick_get_ticks();
-    if (curr_tick - last_button_tick < BUTTON_DEBOUNCE_TICKS) return;
-    last_button_tick = curr_tick;
+    if (button_seen[button_index] &&
+        curr_tick - last_button_tick[button_index] < BUTTON_DEBOUNCE_TICKS) return;
+    last_button_tick[button_index] = curr_tick;
+    button_seen[button_index] = true;
 
     int32_t target = target_speed_rpm + step;
     if (target < 0) target = 0;
@@ -92,43 +102,55 @@ static void adjust_target_speed(uint32_t line, int32_t step)
 
 void EXTI0_IRQHandler(void)
 {
-    if (EXTI_BASE->pr & (1<<BUTTON_PIN))
-      adjust_target_speed(BUTTON_PIN, TARGET_SPEED_STEP_RPM);
+    if (EXTI_BASE->pr & (1 << LEFT_ENCODER_A_PIN)) {
+        exti_clear_pending_bit(LEFT_ENCODER_A_PIN);
+        encoder_irq_handler_left();
+        nvic_clear_pending(EXTI_IRQN[LEFT_ENCODER_A_PIN]);
+    }
 }
-
-// EXTI0 implementation for section 6
-// /* EXTI line numbers match the GPIO pin numbers. */
-// void EXTI0_IRQHandler(void)
-// {
-//     static uint32_t led_on;
-//     if (EXTI_BASE->pr & (1 << BUTTON_PIN)) {
-//         exti_clear_pending_bit(BUTTON_PIN);
-//         led_on = !led_on;
-//         if (led_on)
-//             gpio_set(LED_RED_PORT, LED_RED_PIN);
-//         else
-//             gpio_clr(LED_RED_PORT, LED_RED_PIN);
-//     }
-// }
 
 void EXTI1_IRQHandler(void)
 {
-    if (EXTI_BASE->pr & (1<<BUTTON_2_PIN))
-      adjust_target_speed(BUTTON_2_PIN, -TARGET_SPEED_STEP_RPM);
+    if (EXTI_BASE->pr & (1 << RIGHT_ENCODER_A_PIN)) {
+        exti_clear_pending_bit(RIGHT_ENCODER_A_PIN);
+        encoder_irq_handler_right();
+        nvic_clear_pending(EXTI_IRQN[RIGHT_ENCODER_A_PIN]);
+    }
+   
+}
+
+void EXTI4_IRQHandler(void)
+{
+    if (EXTI_BASE->pr & (1 << LEFT_ENCODER_B_PIN)) {
+        exti_clear_pending_bit(LEFT_ENCODER_B_PIN);
+        encoder_irq_handler_left();
+        nvic_clear_pending(EXTI_IRQN[LEFT_ENCODER_B_PIN]);
+    }
+
 }
 
 void EXTI9_5_IRQHandler(void)
 {
     uint32_t pending = EXTI_BASE->pr;
 
-    if (pending & (1 << LEFT_ENCODER_A_PIN)) {
-        exti_clear_pending_bit(LEFT_ENCODER_A_PIN);
-        encoder_irq_handler_left();
+    if (pending & (1 << BUTTON_PIN)) {
+        adjust_target_speed(BUTTON_PIN, TARGET_SPEED_STEP_RPM);
+        nvic_clear_pending(EXTI_IRQN[BUTTON_PIN]);
     }
-    if (pending & (1 << RIGHT_ENCODER_A_PIN)) {
-        exti_clear_pending_bit(RIGHT_ENCODER_A_PIN);
+    if (pending & (1 << BUTTON_2_PIN)) {
+        adjust_target_speed(BUTTON_2_PIN, -TARGET_SPEED_STEP_RPM);
+        nvic_clear_pending(EXTI_IRQN[BUTTON_2_PIN]);
+    }
+}
+
+void EXTI15_10_IRQHandler(void)
+{
+    if (EXTI_BASE->pr & (1 << RIGHT_ENCODER_B_PIN)) {
+        exti_clear_pending_bit(RIGHT_ENCODER_B_PIN);
         encoder_irq_handler_right();
+        nvic_clear_pending(EXTI_IRQN[RIGHT_ENCODER_B_PIN]);
     }
+    
 }
 // testing button in section 6
 // void exti_testbutton(){
