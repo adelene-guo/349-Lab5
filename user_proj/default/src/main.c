@@ -37,8 +37,8 @@
 #define PID_INTEGRAL_LIMIT 10
 
 /** @brief Set sign to -1 if forward motion decrements */
-#define LEFT_ENCODER_FORWARD_SIGN -1
-#define RIGHT_ENCODER_FORWARD_SIGN 1
+#define LEFT_ENCODER_FORWARD_SIGN 1
+#define RIGHT_ENCODER_FORWARD_SIGN -1
 
 #define NUM_ENCODERS 2
 

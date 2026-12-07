@@ -52,7 +52,7 @@ def main():
     ax.set_ylabel("Speed (RPM)")
     ax.legend(loc="upper left")
     ax.set_xlim(0, MAX_LIST_LEN)
-    ax.set_ylim(-100, 100)
+    ax.set_ylim(-25, 25)
 
     def update(frame):
         with lock:
