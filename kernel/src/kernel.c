@@ -45,6 +45,7 @@ int kernel_main( void ) {
   //servo_init();
   //pwm_testleds();
   //exti_testbutton();
+  buttons_init();
 
   enum motor_mapping motor_right = RIGHT_MOTOR;
   struct motor_attr attr_right;

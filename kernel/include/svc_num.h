@@ -66,4 +66,7 @@
 /** @brief SVC number for sys_motor_set */
 #define SVC_SET_MOTOR 28
 
+/** @brief SVC number for get_target_speed */
+#define SVC_GET_TARGET_SPEED 29
+
 #endif /* _SVC_NUM_H_ */

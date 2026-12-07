@@ -19,6 +19,7 @@
 #include <syscall_mutex.h>
 #include <lcd_driver.h>
 #include <motor_driver.h>
+#include <exti.h>
 
 /** @brief Documents UNUSED. */
 #define UNUSED __attribute__((unused))
@@ -104,6 +105,9 @@ void svc_c_handler(uint32_t *psp) {
       break;
     case SVC_SET_MOTOR:
       return_val = sys_motor_set((enum motor_mapping) psp[0], (uint32_t) psp[1], (direction_t) psp[2]);
+      break;
+    case SVC_GET_TARGET_SPEED:
+      return_val = sys_get_target_speed();
       break;
     default:
       return_val = -1;

@@ -33,6 +33,18 @@ void disable_exti(uint32_t channel);
 void exti_clear_pending_bit(uint32_t channel);
 
 /* EXTI LED button test */
-void exti_testbutton(void);
+// void exti_testbutton(void);
+
+/**
+ * @brief sets buttons to raise and lower target speed
+ */
+void buttons_init(void);
+
+/**
+ * @brief gets current target speed
+ * 
+ * @return target speed in RPM
+ */
+int sys_get_target_speed(void);
 
 #endif /* _EXTI_H_ */

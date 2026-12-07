@@ -9,7 +9,7 @@ from matplotlib.animation import FuncAnimation
 
 MAX_LIST_LEN = 500
 
-SERIAL_PORT = "/dev/ttyACM0"
+SERIAL_PORT = "/dev/ttyACM1"
 BAUD = 115200
 NUM_FIELDS = 2
 LABELS = ["Left RPM", "Right RPM"]

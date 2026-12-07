@@ -5,6 +5,7 @@
 #include <rcc.h>
 #include <nvic.h>
 #include <board_pins.h>
+#include <systick.h>
 
 /** @brief EXTI register map. */
 struct exti
@@ -32,6 +33,19 @@ struct syscfg
 #define BITS_PER_EXTI 4
 
 #define RCC_APB2_SYSCFG_EN (1 << 14)
+
+
+#define BUTTON_DEBOUNCE_TICKS 50
+
+#define TARGET_SPEED_STEP_RPM 5
+
+#define MAX_TARGET_SPEED_RPM 100
+
+#define DEFAULT_TARGET_SPEED_RPM 5
+
+static volatile int32_t target_speed_rpm = DEFAULT_TARGET_SPEED_RPM;
+
+static uint32_t last_button_tick;
 
 void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
 {
@@ -62,18 +76,45 @@ void exti_clear_pending_bit(uint32_t channel){
     EXTI_BASE->pr = 1 << channel; //clear bit by programming it to one
 }
 
-/* EXTI line numbers match the GPIO pin numbers. */
+static void adjust_target_speed(uint32_t line, int32_t step)
+{
+    exti_clear_pending_bit(line);
+
+    uint32_t curr_tick = systick_get_ticks();
+    if (curr_tick - last_button_tick < BUTTON_DEBOUNCE_TICKS) return;
+    last_button_tick = curr_tick;
+
+    int32_t target = target_speed_rpm + step;
+    if (target < 0) target = 0;
+    if (target > MAX_TARGET_SPEED_RPM) target = MAX_TARGET_SPEED_RPM;
+    target_speed_rpm = target;
+}
+
 void EXTI0_IRQHandler(void)
 {
-    static uint32_t led_on;
-    if (EXTI_BASE->pr & (1 << BUTTON_PIN)) {
-        exti_clear_pending_bit(BUTTON_PIN);
-        led_on = !led_on;
-        if (led_on)
-            gpio_set(LED_RED_PORT, LED_RED_PIN);
-        else
-            gpio_clr(LED_RED_PORT, LED_RED_PIN);
-    }
+    if (EXTI_BASE->pr & (1<<BUTTON_PIN))
+      adjust_target_speed(BUTTON_PIN, TARGET_SPEED_STEP_RPM);
+}
+
+// EXTI0 implementation for section 6
+// /* EXTI line numbers match the GPIO pin numbers. */
+// void EXTI0_IRQHandler(void)
+// {
+//     static uint32_t led_on;
+//     if (EXTI_BASE->pr & (1 << BUTTON_PIN)) {
+//         exti_clear_pending_bit(BUTTON_PIN);
+//         led_on = !led_on;
+//         if (led_on)
+//             gpio_set(LED_RED_PORT, LED_RED_PIN);
+//         else
+//             gpio_clr(LED_RED_PORT, LED_RED_PIN);
+//     }
+// }
+
+void EXTI1_IRQHandler(void)
+{
+    if (EXTI_BASE->pr & (1<<BUTTON_2_PIN))
+      adjust_target_speed(BUTTON_2_PIN, -TARGET_SPEED_STEP_RPM);
 }
 
 void EXTI9_5_IRQHandler(void)
@@ -89,12 +130,28 @@ void EXTI9_5_IRQHandler(void)
         encoder_irq_handler_right();
     }
 }
+// testing button in section 6
+// void exti_testbutton(){
+//     gpio_init(BUTTON_PORT, BUTTON_PIN, MODE_INPUT, OUTPUT_PUSH_PULL,
+//               OUTPUT_SPEED_LOW, PUPD_PULL_UP, ALT0);
+//     gpio_init(LED_RED_PORT, LED_RED_PIN, MODE_GP_OUTPUT, OUTPUT_PUSH_PULL,
+//               OUTPUT_SPEED_LOW, PUPD_NONE, ALT0);
+//     gpio_clr(LED_RED_PORT, LED_RED_PIN);
+//     enable_exti(BUTTON_PORT, BUTTON_PIN, FALLING_EDGE);
+// }
 
-void exti_testbutton(){
+void buttons_init(void)
+{
     gpio_init(BUTTON_PORT, BUTTON_PIN, MODE_INPUT, OUTPUT_PUSH_PULL,
               OUTPUT_SPEED_LOW, PUPD_PULL_UP, ALT0);
-    gpio_init(LED_RED_PORT, LED_RED_PIN, MODE_GP_OUTPUT, OUTPUT_PUSH_PULL,
-              OUTPUT_SPEED_LOW, PUPD_NONE, ALT0);
-    gpio_clr(LED_RED_PORT, LED_RED_PIN);
+    gpio_init(BUTTON_2_PORT, BUTTON_2_PIN, MODE_INPUT, OUTPUT_PUSH_PULL,
+              OUTPUT_SPEED_LOW, PUPD_PULL_UP, ALT0);
+
     enable_exti(BUTTON_PORT, BUTTON_PIN, FALLING_EDGE);
+    enable_exti(BUTTON_2_PORT, BUTTON_2_PIN, FALLING_EDGE);
+}
+
+int sys_get_target_speed(void)
+{
+    return target_speed_rpm;
 }

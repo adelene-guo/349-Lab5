@@ -140,3 +140,8 @@ register_encoder_callback:
 motor_set:
   svc SVC_SET_MOTOR
   bx lr
+
+.global get_target_speed
+get_target_speed:
+  svc SVC_GET_TARGET_SPEED
+  bx lr
