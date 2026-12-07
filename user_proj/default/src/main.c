@@ -33,7 +33,7 @@
 #define PID_KP_NUM 1
 #define PID_KP_DEN 100
 #define PID_KI_DEN 1
-#define PID_KD_DEN 1
+#define PID_KD_DEN 5
 #define PID_INTEGRAL_LIMIT 10
 
 /** @brief Set sign to -1 if forward motion decrements */
