@@ -23,10 +23,17 @@ def main():
 
     # TODO: Read from serial
     def read_serial():
+        rejected_lines = 0
+        accepted_lines = 0
         while True:
             line = ser.readline().decode(errors="ignore").strip()
+            if not line:
+                continue
             fields = line.split(",")
             if len(fields) != NUM_FIELDS:
+                rejected_lines += 1
+                if rejected_lines <= 10:
+                    print(f"Ignoring serial line (expected 2 comma-separated integers): {line!r}", flush=True)
                 continue
             # check that all fields are numbers
             all_numbers = True
@@ -37,8 +44,14 @@ def main():
                 if not digits.isdigit():
                     all_numbers = False
             if not all_numbers:
+                rejected_lines += 1
+                if rejected_lines <= 10:
+                    print(f"Ignoring serial line (non-integer field): {line!r}", flush=True)
                 continue
             values = [int(f) for f in fields]
+            accepted_lines += 1
+            if accepted_lines == 1:
+                print(f"Accepted serial sample: {values}", flush=True)
             with lock:
                 for buf, value in zip(series, values): # pairs series[i] with values[i]
                     buf.append(value)

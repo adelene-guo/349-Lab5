@@ -44,11 +44,11 @@ struct uart_reg_map {
 /** @brief Enable bit for UART Clock */
 #define RCC_EN (1 << 17)
 
-/** @brief Transmitter enable */
-#define TRANSMITTER_EN (1 << 2)
-
 /** @brief Receiver enable */
-#define RECEIVER_EN (1 << 3)
+#define RECEIVER_EN (1 << 2)
+
+/** @brief Transmitter enable */
+#define TRANSMITTER_EN (1 << 3)
 
 /** @brief Transmit data register empty bit of CR */
 #define UART_SR_TXE (1 << 7)
@@ -98,15 +98,16 @@ char pop(buf_t *b) {
 
 
 /** @brief Documents uart init. */
-void uart_init(UNUSED int baud){
+void uart_init(int baud){
     struct rcc_reg_map *rcc = RCC_BASE;
     rcc->apb1_enr |= RCC_EN;
     
     struct uart_reg_map *uart = UART2_BASE;
-    uart->CR1 |= UART_EN;
-    uart->CR1 |= TRANSMITTER_EN;
-    uart->CR1 |= RECEIVER_EN;
-    uart->BRR |= baud;
+    /* Start from a known USART configuration and program baud before enabling it. */
+    uart->CR1 = 0;
+    uart->CR2 = 0;
+    uart->CR3 = 0;
+    uart->BRR = (uint32_t)baud;
 
     uart->CR1 |= UART_CR1_RXNEIE;
     // uart->CR1 &= ~UART_CR1_TXEIE; should be set to 0
@@ -123,12 +124,13 @@ void uart_init(UNUSED int baud){
     gpio_port gpio_portRX = GPIO_A;
     unsigned int numRX    = 3;
     unsigned int modeRX   = MODE_ALT;
-    unsigned int otypeRX  = OUTPUT_OPEN_DRAIN;
+    unsigned int otypeRX  = OUTPUT_PUSH_PULL;
     unsigned int speedRX  = OUTPUT_SPEED_LOW;
     unsigned int pupdRX   = PUPD_NONE;
     unsigned int altRX    = ALT7;
     gpio_init(gpio_portRX, numRX, modeRX, otypeRX, speedRX, pupdRX, altRX);
 
+    uart->CR1 = UART_EN | TRANSMITTER_EN | RECEIVER_EN | UART_CR1_RXNEIE;
     nvic_irq(UART2_IRQ, IRQ_ENABLE);
     return;
 }
@@ -139,10 +141,9 @@ int uart_put_byte(UNUSED char c){
   int success = -1;
   int state = save_interrupt_state_and_disable();
   if (!full(&uart_tx_buf)) {
-    if (empty(&uart_tx_buf)) {
-      uart->CR1 |= UART_CR1_TXEIE;
-    }
+    int start_tx = empty(&uart_tx_buf);
     push(&uart_tx_buf, c);
+    if (start_tx) uart->CR1 |= UART_CR1_TXEIE;
     success = 0;
   }
   restore_interrupt_state(state);
@@ -169,10 +170,12 @@ int uart_get_byte(UNUSED char *c){
 /** @brief Documents USART2 TX IRQHandler. */
 void USART2_TX_IRQHandler() {
   struct uart_reg_map *uart = UART2_BASE;
-  uart->DR = pop(&uart_tx_buf);
   if (empty(&uart_tx_buf)) {
-    uart->CR1 &= ~UART_CR1_TXEIE; // set TXEIE to 0
+    uart->CR1 &= ~UART_CR1_TXEIE;
+    return;
   }
+  uart->DR = pop(&uart_tx_buf);
+  if (empty(&uart_tx_buf)) uart->CR1 &= ~UART_CR1_TXEIE;
 }
 
 /** @brief Documents USART2 RX IRQHandler. */

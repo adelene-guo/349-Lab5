@@ -63,8 +63,8 @@ intrinsic void disable_interrupts(void) { __asm volatile("cpsid i"); }
 intrinsic int save_interrupt_state_and_disable(void) {
     int result;
     int disable_constant = 1;
-    __asm volatile("mrs %0, PRIMASK" : "=r"(result));
-    __asm volatile("msr PRIMASK, %0" : "=r"(disable_constant));
+    __asm volatile("mrs %0, PRIMASK" : "=r"(result) :: "memory");
+    __asm volatile("msr PRIMASK, %0" :: "r"(disable_constant) : "memory");
     return result;
 }
 
@@ -73,7 +73,7 @@ intrinsic int save_interrupt_state_and_disable(void) {
  *             disables interrupts.
  */
 intrinsic void restore_interrupt_state(int state) {
-    __asm volatile("msr PRIMASK, %0" : "=r"(state));
+    __asm volatile("msr PRIMASK, %0" :: "r"(state) : "memory");
 }
 
 /**

@@ -140,10 +140,7 @@ static void drive_wheel(motor_t motor, int32_t speed, int32_t target,
     if (target <= 0) duty = 0;
     else if (duty < MIN_RUNNING_DUTY) duty = MIN_RUNNING_DUTY;
     motor_set(motor, duty, MOTOR_FORWARD);
-    char line[LCD_LINE_CHARS+1];
-    lcd_set_cursor(0, 0);
-    snprintf(line, sizeof(line), "d: %ld t: %ld", duty, target);
-    lcd_print(line);
+
 }
 
 static void pid_thread(void *argument UNUSED)
@@ -178,6 +175,7 @@ static void pid_thread(void *argument UNUSED)
 
 static void uart_thread(void *argument UNUSED)
 {
+    fflush(stdout);
     while (1) {
         printf("%ld,%ld\n",
                (wheel_speed_rpm[LEFT_ENCODER] * 100)/MAX_TARGET_SPEED_RPM, (wheel_speed_rpm[RIGHT_ENCODER] * 100)/MAX_TARGET_SPEED_RPM);
@@ -189,20 +187,20 @@ static void uart_thread(void *argument UNUSED)
 static void lcd_thread(void *argument UNUSED)
 {
     char line[LCD_LINE_CHARS+1];
-    //int show_right = 0;
+    int show_right = 0;
 
     while (1) {
         lcd_set_cursor(0, 0);
-        // snprintf(line, sizeof(line), "%c error:%d", 
-        //          show_right ? 'R' : 'L', (int)speed_error[show_right]);
+        snprintf(line, sizeof(line), "%c error:%d", 
+                 show_right ? 'R' : 'L', (int)speed_error[show_right]);
         lcd_print(line);
 
-        // lcd_set_cursor(1, 0);
-        // snprintf(line, sizeof(line), "P%d I%d D%d",
-        //          (int)pid_p[show_right], (int)pid_i[show_right], (int)pid_d[show_right]);
-        // lcd_print(line);
+        lcd_set_cursor(1, 0);
+        snprintf(line, sizeof(line), "P%d I%d D%d",
+                 (int)pid_p[show_right], (int)pid_i[show_right], (int)pid_d[show_right]);
+        lcd_print(line);
 
-        // show_right = !show_right;
+        show_right = !show_right;
         wait_until_next_period();
     }
 }
@@ -213,11 +211,11 @@ int main(UNUSED int argc, UNUSED char const *argv[])
                                                left_encoder_callback));
     ABORT_ON_ERROR(register_encoder_callback(RIGHT_ENCODER,
                                                right_encoder_callback));
-    
     ABORT_ON_ERROR(thread_init(3, 512, NULL, 0));
     ABORT_ON_ERROR(thread_create(pid_thread, 0, 3, CONTROL_PERIOD_TICKS, NULL));
     ABORT_ON_ERROR(thread_create(uart_thread, 1, 5, UART_PERIOD_TICKS, NULL)); // placeholder C value
     ABORT_ON_ERROR(thread_create(lcd_thread, 2, 40, LCD_PERIOD_TICKS, NULL));
+    
     ABORT_ON_ERROR(scheduler_start(1000));
 
     return RET_0349;

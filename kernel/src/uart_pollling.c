@@ -3,6 +3,7 @@
 #include <gpio.h>
 #include <rcc.h>
 #include <uart_polling.h>
+#include <stdint.h>
 
 /** @brief The UART register map. */
 struct uart_reg_map {
@@ -37,8 +38,9 @@ void uart_polling_init (int baud){
  * @param c character to be sent
  */
 void uart_polling_put_byte (char c){
-    (void) c;
-    return;
+    struct uart_reg_map *uart = UART2_BASE;
+    while (!(uart->SR & (1U << 7))) {}
+    uart->DR = (uint8_t)c;
 }
 
 /**
